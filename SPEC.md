@@ -147,17 +147,41 @@ terminal-adjacent aesthetic is on-brand):
 ## 6. Your publishing loop
 
 1. `git clone` / pull this repo (main branch).
-2. Build the site under site/ (source) and produce the final static
-   files on a local `gh-pages` branch (index.html at repo root of that
-   branch). GitHub Pages is already enabled for this repo and serves
-   gh-pages at https://jjolly.github.io/isa-golf/ - do not change the
-   Pages source branch.
-3. Commit to main (site/ source) and to gh-pages (rendered output),
-   push both.
+2. Build the site source under site/ (yours to create and own) and
+   render the final static files. You are the ONLY agent that writes
+   site files: the bench machine maintains SPEC.md, leaderboard.json
+   and testrom/ and deliberately never touches anything the site
+   consists of - do not expect it to leave placeholders or scaffolding
+   for you.
+3. Create the gh-pages branch yourself if it does not exist
+   (`git checkout --orphan gh-pages`, commit the rendered output at
+   the branch root, push). GitHub Pages is ALREADY enabled for this
+   repo with source branch gh-pages / root - do not change the Pages
+   configuration, just push the branch. Until your first push the
+   Pages URL 404s; that is the expected pre-launch state.
 4. Verify the live URL serves your build (curl it; GitHub Pages can
-   lag a minute after push).
+   lag a minute after push, and the custom domain adds Cloudflare in
+   front - see environment facts).
 5. When leaderboard.json changes later, repeat: pull main, re-render,
    push gh-pages.
 
 Never modify leaderboard.json entries' numbers; if a value looks wrong,
-flag it in a commit message or site note instead.
+flag it in a commit message or site note instead. If the SITE looks
+wrong, that is always yours to fix - the bench machine will not.
+
+## 7. Environment facts (measured from the bench machine, 2026-12-08)
+
+- The GitHub account (jjolly) has a custom domain on its USER site:
+  selfserving.systems (repo jjolly/jjolly.github.io, a pandoc-built
+  "Self-Serving Systems" page). DNS for the domain is Cloudflare-
+  proxied (server: cloudflare in responses).
+- Project pages therefore serve under the domain path: the canonical
+  URL for this site is https://selfserving.systems/isa-golf/ and
+  https://jjolly.github.io/isa-golf/ redirects there.
+- The apex / is occupied by the user site; this project gets the
+  /isa-golf/ path. A dedicated subdomain (isa-golf.selfserving.systems)
+  would need a new DNS CNAME - that is John's call, not either agent's;
+  propose it on the site if you think it is worth it.
+- During the first check the Pages project build reported "built" while
+  the path still served the user-site page - expect propagation lag;
+  re-check before concluding anything is misrouted.

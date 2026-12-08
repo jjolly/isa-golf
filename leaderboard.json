@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-08",
+  "description": "ISA golf scoreboard data. Bench machine writes entries; the website renders them. Entries with measured_by=bench are official; third-party entries and unofficial_prior_art are display-only.",
+  "reference": {
+    "testrom": "sumsquares",
+    "workload": "sum(i*i, i=1..100) via 8x8->16 shift-and-add multiply",
+    "mailbox_expected": "29AE",
+    "golden_cycles": 31095,
+    "golden_instructions": 9146,
+    "avg_cycles_per_instruction": 3.4,
+    "judge_flow": "yosys + nextpnr-himbaechel + gowin_pack on Gowin GW2AR-18"
+  },
+  "entries": [],
+  "unofficial_prior_art": [
+    {
+      "name": "Arlet Ottens verilog-6502",
+      "class": "smallest 6502 core",
+      "metric": "333 LUTs, 154 FFs, 8 RAM16 (Spartan-6 synthesis); <700 LUTs on Spartan-3E",
+      "source": "6502.org MCL65 thread; github.com/Arlet/verilog-6502",
+      "note": "not cycle-exact; ~230 MHz reported on premium fabric"
+    },
+    {
+      "name": "Windfall 65C02 cores (John Kortink)",
+      "class": "fastest 6502-core family",
+      "metric": "200-240 MHz Fmax on Stratix V; ~420 effective MHz",
+      "source": "6502.org forum threads (t=6993, t=6284)",
+      "note": "superscalar-ish, >1 instruction/cycle on parts of the mix"
+    },
+    {
+      "name": "65F02 (Juergen Mueller)",
+      "class": "fastest deployable 6502",
+      "metric": "100 MHz 65C02 in a 6502-pin-compatible DIP package",
+      "source": "6502.org t=6190; emulators.org news 2025-09",
+      "note": "Arlet-based core; drop-in accelerator for Apple II, C8032, chess computers"
+    },
+    {
+      "name": "SERV (Olof Kindgren)",
+      "class": "smallest RISC-V",
+      "metric": "150 ALMs (Intel) to 640-698 LUT4 (iCE40) per core, by fabric",
+      "source": "github.com/olofk/serv; thegatearray.com/corescore/",
+      "note": "bit-serial; reference device GW2AR-18 packs 45 cores at 461 LUT4 each"
+    },
+    {
+      "name": "J1 Forth CPU (James Bowman)",
+      "class": "smallest kernel-bearing system",
+      "metric": "~100 lines of Verilog; eForth multitasker is the kernel",
+      "source": "excamera.com/files/j1.pdf",
+      "note": "process/memory/storage management in hundreds of bytes of Forth"
+    },
+    {
+      "name": "DawnOS (Geri)",
+      "class": "one-instruction-machine kernel",
+      "metric": "multitasking SMP GUI OS + C compiler on 64-bit SUBLEQ; no MMU/interrupts/DMA",
+      "source": "esoteric.codes; users.atw.hu/gerigeri/DawnOS; wiki.osdev.org/User:Geri/Dawn",
+      "note": "the existence proof that the ISA floor is one instruction"
+    },
+    {
+      "name": "Magic-1 (Bill Buzbee)",
+      "class": "homebrew full-Unix machine",
+      "metric": "~200 TTL chips, custom MMU, Minix 2.0.4; serves its own website",
+      "source": "magic-1.org; homebrewcpu.com",
+      "note": "canonical minimal-hardware real-kernel machine"
+    },
+    {
+      "name": "CoreScore",
+      "class": "the existing leaderboard (core packing, not kernels)",
+      "metric": "max SERV cores per FPGA, ranked across 43 devices",
+      "source": "thegatearray.com/corescore/",
+      "note": "the only maintained FPGA-elements leaderboard; per-core element costs by fabric"
+    }
+  ]
+}

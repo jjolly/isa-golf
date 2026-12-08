@@ -1,0 +1,12 @@
+# 10-pvc.yaml — judge + app state (submissions, results, store, toolchain).
+# local-path on megabox; all isa-golf workloads are pinned to that node.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: isa-golf-data
+  namespace: isa-golf
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 12Gi

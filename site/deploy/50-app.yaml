@@ -1,0 +1,112 @@
+# 50-app.yaml — the web app (public site + golfer OIDC login + reporting API
+# + judge queue), its NodePort service, and the judge-sandbox NetworkPolicy.
+#
+# Image: localhost:5000/isa-golf-app (in-cluster registry on megabox).
+# Secrets (created out-of-band, NOT in this repo):
+#   isa-golf-oidc    client-id / client-secret  (copied from quizmaster-oidc)
+#   isa-golf-secrets hmac-key                    (openssl rand -hex 32)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: isa-golf
+  namespace: isa-golf
+  labels:
+    app: isa-golf
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: isa-golf
+  template:
+    metadata:
+      labels:
+        app: isa-golf
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: megabox
+      serviceAccountName: isa-golf-app
+      containers:
+        - name: app
+          image: localhost:5000/isa-golf-app:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ISA_GOLF_BASE
+              value: /isa-golf
+            - name: ISA_GOLF_DATA
+              value: /data
+            - name: ISA_GOLF_PORT
+              value: "8080"
+            - name: ISA_GOLF_ADMIN_EMAILS
+              value: john.jolly@gmail.com
+            - name: ISA_GOLF_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: isa-golf-secrets
+                  key: hmac-key
+            - name: IG_OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: isa-golf-oidc
+                  key: client-id
+            - name: IG_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: isa-golf-oidc
+                  key: client-secret
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          securityContext:
+            runAsUser: 0
+            seccompProfile:
+              type: RuntimeDefault
+          readinessProbe:
+            httpGet:
+              path: /isa-golf/api/entries
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: isa-golf-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: isa-golf
+  namespace: isa-golf
+spec:
+  type: NodePort
+  selector:
+    app: isa-golf
+  ports:
+    - port: 80
+      targetPort: 8080
+      nodePort: 30115
+---
+# Judge sandbox: untrusted Verilog runs in pods with role=judge. Zero
+# ingress, zero egress (no rules listed = deny all for the listed types).
+# The app pod is NOT selected and keeps normal access (k8s API, Google).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: isa-golf-judge-sandbox
+  namespace: isa-golf
+spec:
+  podSelector:
+    matchLabels:
+      role: judge
+  policyTypes:
+    - Ingress
+    - Egress

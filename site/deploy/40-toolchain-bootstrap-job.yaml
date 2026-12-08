@@ -1,0 +1,72 @@
+# 40-toolchain-bootstrap-job.yaml — one-shot: downloads the pinned
+# oss-cad-suite release into the PVC and marks it ready.
+#
+# Toolchain: oss-cad-suite 2026-12-08
+# sha256:   bc7a32cd11a494863282267031187fea70ea00b1e5beb8b5554d18d5edec99c3
+#
+# Idempotent enough to re-run: it re-downloads and re-unpacks (~5 min).
+# The judge jobs fail closed (clear error) until /toolchain/.ready exists.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: isa-golf-toolchain-bootstrap
+  namespace: isa-golf
+spec:
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app: isa-golf
+        role: bootstrap
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: megabox
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      initContainers:
+        - name: fetch
+          image: curlimages/curl:8.10.1
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              set -e
+              cd /dl
+              curl -sL --retry 3 -o oss-cad.tgz \
+                https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-08/oss-cad-suite-linux-x64-20261208.tgz
+              echo "bc7a32cd11a494863282267031187fea70ea00b1e5beb8b5554d18d5edec99c3  oss-cad.tgz" | sha256sum -c -
+              echo "toolchain downloaded and verified"
+          volumeMounts:
+            - name: data
+              mountPath: /dl
+              subPath: toolchain-dl
+      containers:
+        - name: unpack
+          image: ubuntu:24.04
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              set -e
+              # /out is the PVC 'toolchain' subPath root: extract so that
+              # /out/oss-cad-suite/... is the layout the judge Jobs expect
+              # (TOOLCHAIN=/toolchain/oss-cad-suite).
+              rm -rf /out/toolchain /out/oss-cad-suite /out/.ready
+              tar -xzf /dl/oss-cad.tgz -C /out
+              chmod -R a+rX /out
+              test -x /out/oss-cad-suite/bin/iverilog
+              test -x /out/oss-cad-suite/bin/nextpnr-himbaechel
+              test -f /out/oss-cad-suite/environment
+              touch /out/.ready
+              echo "toolchain unpacked and ready"
+          volumeMounts:
+            - name: data
+              mountPath: /dl
+              subPath: toolchain-dl
+              readOnly: true
+            - name: data
+              mountPath: /out
+              subPath: toolchain
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: isa-golf-data

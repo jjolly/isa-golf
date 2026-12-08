@@ -1,0 +1,40 @@
+# 00-namespace.yaml — ISA golf cluster objects: namespace, service account,
+# and the Role the app needs to create/watch/delete judge Jobs.
+#
+# Judge Jobs themselves get NO service account (automountServiceAccountToken:
+# false) — untrusted Verilog runs with zero cluster credentials, no network
+# (NetworkPolicy in 50-app.yaml), uid 65532, read-only rootfs.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: isa-golf
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: isa-golf-app
+  namespace: isa-golf
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: isa-golf-judge-manager
+  namespace: isa-golf
+rules:
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["create", "get", "list", "watch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: isa-golf-app-judge-manager
+  namespace: isa-golf
+subjects:
+  - kind: ServiceAccount
+    name: isa-golf-app
+    namespace: isa-golf
+roleRef:
+  kind: Role
+  name: isa-golf-judge-manager
+  apiGroup: rbac.authorization.k8s.io

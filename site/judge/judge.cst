@@ -1,0 +1,84 @@
+# judge.cst — fixed pin constraints for the isa_golf_dut port contract.
+# Part: GW2AR-LV18QN88C8/I7 (Tang Nano 20K, the ISA golf reference board).
+# Pin numbers verified against Sipeed TangNano-20K-Example projects
+# (uart, nestang, audio, ws2812) for this exact part.
+#
+# The DUT is a core, not a board design: pins exist so place&route completes
+# and reports honest utilization + Fmax. IO cells are reported in their own
+# row and never folded into the LUT score.
+
+IO_LOC "clk" 4;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+
+IO_LOC "reset" 88;
+IO_PORT "reset" IO_TYPE=LVCMOS33 PULL_MODE=UP BANK_VCCIO=3.3;
+
+IO_LOC "addr[0]" 33;
+IO_LOC "addr[1]" 34;
+IO_LOC "addr[2]" 35;
+IO_LOC "addr[3]" 36;
+IO_LOC "addr[4]" 37;
+IO_LOC "addr[5]" 38;
+IO_LOC "addr[6]" 39;
+IO_LOC "addr[7]" 40;
+IO_LOC "addr[8]" 83;
+IO_LOC "addr[9]" 82;
+IO_LOC "addr[10]" 84;
+IO_LOC "addr[11]" 85;
+IO_LOC "addr[12]" 80;
+IO_LOC "addr[13]" 81;
+IO_LOC "addr[14]" 17;
+IO_LOC "addr[15]" 20;
+IO_PORT "addr[0]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[1]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[2]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[3]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[4]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[5]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[6]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[7]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[8]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[9]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[10]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[11]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[12]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[13]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[14]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "addr[15]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+
+IO_LOC "we" 19;
+IO_PORT "we" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+
+IO_LOC "dout[0]" 18;
+IO_LOC "dout[1]" 52;
+IO_LOC "dout[2]" 53;
+IO_LOC "dout[3]" 71;
+IO_LOC "dout[4]" 72;
+IO_LOC "dout[5]" 30;
+IO_LOC "dout[6]" 31;
+IO_LOC "dout[7]" 16;
+IO_PORT "dout[0]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "dout[1]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "dout[2]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "dout[3]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "dout[4]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "dout[5]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "dout[6]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "dout[7]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+
+IO_LOC "din[0]" 15;
+IO_LOC "din[1]" 69;
+IO_LOC "din[2]" 70;
+IO_LOC "din[3]" 51;
+IO_LOC "din[4]" 54;
+IO_LOC "din[5]" 55;
+IO_LOC "din[6]" 56;
+IO_LOC "din[7]" 79;
+IO_PORT "din[0]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "din[1]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "din[2]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "din[3]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "din[4]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "din[5]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "din[6]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
+IO_PORT "din[7]" IO_TYPE=LVCMOS33 BANK_VCCIO=3.3;
